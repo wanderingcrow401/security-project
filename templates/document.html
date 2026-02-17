@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ document.title }} - View</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="document-container">
+        <div class="back-nav">
+            <a href="{{ url_for('dashboard') }}">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">{{ document.title }}</h1>
+
+        <div class="doc-meta">
+            <span><i class="fas fa-fingerprint"></i> Doc ID: {{ document.id }}</span>
+            <span><i class="fas fa-user-shield"></i> Owner ID: {{ document.owner_id }}</span>
+            <span><i class="far fa-clock"></i> Accessed: Just now</span>
+        </div>
+
+        <div class="doc-content">
+            {{ document.content }}
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - EMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="glass-card container">
+        <div class="dashboard-header">
+            <div>
+                <h1>Hello, {{ username }}</h1>
+                <p style="color: #6b7280;">Here are your accessible documents</p>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-link">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+
+        <ul class="doc-list">
+            {% for doc in documents %}
+            <li class="doc-card" onclick="window.location='{{ url_for('view_document', doc_id=doc.id) }}'">
+                <div class="doc-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="doc-title">{{ doc.title }}</div>
+                <div style="color: #9ca3af; font-size: 0.85rem;">Click to view contents</div>
+            </li>
+            {% else %}
+            <li style="grid-column: 1/-1; text-align: center; color: #6b7280;">
+                No documents found.
+            </li>
+            {% endfor %}
+        </ul>
+
+        <div
+            style="margin-top: 3rem; padding-top: 1rem; border-top: 1px dashed #cbd5e1; text-align: center; color: #6b7280; font-size: 0.9rem;">
+            <p><i class="fas fa-bug"></i> Security Challenge: Try accessing other user's documents by changing the
+                <code>doc_id</code> in the URL.</p>
+        </div>
+    </div>
+</body>
+
+</html>
