@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}User Profile - SchoolMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="back-nav">
+        <a href="{{ url_for('manage_users') }}">
+            <i class="fas fa-arrow-left"></i> Back to Users
+        </a>
+    </div>
+
+    <div class="profile-header">
+        <div class="profile-avatar">
+            <i class="fas fa-user-circle"></i>
+        </div>
+        <div class="profile-info">
+            <h1>{{ user.username }}</h1>
+            <p class="profile-role">
+                <span class="badge badge-{{ user.role }}">{{ user.role }}</span>
+            </p>
+            <p class="profile-email"><i class="fas fa-envelope"></i> {{ user.email }}</p>
+            <p class="profile-date"><i class="fas fa-calendar"></i> Joined: {{ user.created_at }}</p>
+        </div>
+    </div>
+
+    <div class="profile-content">
+        <h2>Documents by this user</h2>
+        {% if user_documents %}
+        <div class="doc-list-grid">
+            {% for doc in user_documents %}
+            <a href="{{ url_for('view_document', doc_id=doc.id) }}" class="doc-card">
+                <div class="doc-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="doc-title">{{ doc.title }}</div>
+                <div class="doc-meta">
+                    <span class="badge badge-{{ doc.doc_type }}">{{ doc.doc_type }}</span>
+                    <span class="doc-date">{{ doc.created_at }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #6b7280; padding: 2rem;">No documents found</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

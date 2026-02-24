@@ -1,48 +1,68 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% block title %}Dashboard - SchoolMS{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - EMS</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-</head>
-
-<body>
-    <div class="glass-card container">
-        <div class="dashboard-header">
-            <div>
-                <h1>Hello, {{ username }}</h1>
-                <p style="color: #6b7280;">Here are your accessible documents</p>
-            </div>
-            <a href="{{ url_for('logout') }}" class="logout-link">
-                <i class="fas fa-sign-out-alt"></i> Logout
+{% block content %}
+<div class="container">
+    <div class="dashboard-header">
+        <div>
+            <h1>Welcome, {{ username }}!</h1>
+            <p style="color: #6b7280;">Your Document Management Dashboard</p>
+        </div>
+        <div class="dashboard-actions">
+            <a href="{{ url_for('upload_document') }}" class="btn-primary">
+                <i class="fas fa-upload"></i> New Document
             </a>
         </div>
+    </div>
 
-        <ul class="doc-list">
-            {% for doc in documents %}
-            <li class="doc-card" onclick="window.location='{{ url_for('view_document', doc_id=doc.id) }}'">
-                <div class="doc-icon">
-                    <i class="fas fa-file-alt"></i>
-                </div>
-                <div class="doc-title">{{ doc.title }}</div>
-                <div style="color: #9ca3af; font-size: 0.85rem;">Click to view contents</div>
-            </li>
-            {% else %}
-            <li style="grid-column: 1/-1; text-align: center; color: #6b7280;">
-                No documents found.
-            </li>
-            {% endfor %}
-        </ul>
-
-        <div
-            style="margin-top: 3rem; padding-top: 1rem; border-top: 1px dashed #cbd5e1; text-align: center; color: #6b7280; font-size: 0.9rem;">
-            <p><i class="fas fa-bug"></i> Security Challenge: Try accessing other user's documents by changing the
-                <code>doc_id</code> in the URL.</p>
+    <div class="dashboard-stats">
+        <div class="stat-mini">
+            <i class="fas fa-file-alt"></i>
+            <div>
+                <div class="stat-number">{{ document_count }}</div>
+                <div class="stat-label">Your Documents</div>
+            </div>
+        </div>
+        <div class="stat-mini">
+            <i class="fas fa-folder-open"></i>
+            <div>
+                <div class="stat-number">{{ total_accessible }}</div>
+                <div class="stat-label">Accessible Documents</div>
+            </div>
         </div>
     </div>
-</body>
 
-</html>
+    <h2 style="margin-top: 2rem; margin-bottom: 1rem;">Your Documents</h2>
+    {% if documents %}
+    <div class="doc-list-grid">
+        {% for doc in documents %}
+        <div class="doc-card owned" onclick="window.location='{{ url_for('view_document', doc_id=doc.id) }}'">
+            <div class="doc-badge">
+                <i class="fas fa-check-circle"></i> Your Document
+            </div>
+            <div class="doc-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="doc-title">{{ doc.title }}</div>
+            <div class="doc-meta-mini">
+                <span class="badge badge-{{ doc.doc_type }}">{{ doc.doc_type }}</span>
+                <span class="doc-date">{{ doc.created_at }}</span>
+            </div>
+            <div style="color: #9ca3af; font-size: 0.85rem; margin-top: 0.5rem;">Click to view</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; color: #6b7280; padding: 2rem;">
+        <p><i class="fas fa-folder-open"></i> No documents yet. <a href="{{ url_for('upload_document') }}">Create one</a></p>
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 3rem; padding: 1.5rem; background: #f3f4f6; border-radius: 8px; border-left: 4px solid #4f46e5;">
+        <h3><i class="fas fa-info-circle"></i> Security Learning Path</h3>
+        <p style="margin: 0.5rem 0;">This is a school document management system with an intentional <strong>IDOR vulnerability</strong>.</p>
+        <p style="margin: 0.5rem 0;"><strong>👉 Try this:</strong> Go to "All Documents" and access other users' documents by changing the <code>doc_id</code> in the URL.</p>
+        <p style="margin: 0; color: #6b7280; font-size: 0.9rem;"><em>This is for educational purposes to understand security vulnerabilities.</em></p>
+    </div>
+</div>
+{% endblock %}

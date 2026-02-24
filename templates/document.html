@@ -1,34 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% block title %}{{ document.title }} - SchoolMS{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ document.title }} - View</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-</head>
+{% block content %}
+<div class="document-container">
+    <div class="back-nav">
+        <a href="{{ url_for('dashboard') }}">
+            <i class="fas fa-arrow-left"></i> Dashboard
+        </a>
+    </div>
 
-<body>
-    <div class="document-container">
-        <div class="back-nav">
-            <a href="{{ url_for('dashboard') }}">
-                <i class="fas fa-arrow-left"></i> Dashboard
-            </a>
-        </div>
-
-        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">{{ document.title }}</h1>
-
-        <div class="doc-meta">
-            <span><i class="fas fa-fingerprint"></i> Doc ID: {{ document.id }}</span>
-            <span><i class="fas fa-user-shield"></i> Owner ID: {{ document.owner_id }}</span>
-            <span><i class="far fa-clock"></i> Accessed: Just now</span>
-        </div>
-
-        <div class="doc-content">
-            {{ document.content }}
+    <div class="doc-header">
+        <h1>{{ document.title }}</h1>
+        <div class="doc-meta-detailed">
+            <span><i class="fas fa-fingerprint"></i> Doc ID: <code>{{ document.id }}</code></span>
+            <span><i class="fas fa-user"></i> Owner: <strong>{{ document.owner_username }}</strong></span>
+            <span><i class="fas fa-tag"></i> Type: <span class="badge badge-{{ document.doc_type }}">{{ document.doc_type }}</span></span>
+            <span><i class="fas fa-calendar"></i> Uploaded: {{ document.created_at }}</span>
         </div>
     </div>
-</body>
 
-</html>
+    <div class="doc-info-box">
+        <p><strong>Subject:</strong> {{ document.subject }}</p>
+        {% if document.description %}
+        <p><strong>Description:</strong> {{ document.description }}</p>
+        {% endif %}
+        {% if document.tags %}
+        <p><strong>Tags:</strong> {{ document.tags }}</p>
+        {% endif %}
+    </div>
+
+    <div class="doc-content">
+        {{ document.content }}
+    </div>
+
+    <div class="doc-actions">
+        <a href="{{ url_for('download_document', doc_id=document.id) }}" class="btn-secondary">
+            <i class="fas fa-download"></i> Download
+        </a>
+        {% if is_owner %}
+        <a href="{{ url_for('edit_document', doc_id=document.id) }}" class="btn-secondary">
+            <i class="fas fa-edit"></i> Edit
+        </a>
+        <a href="{{ url_for('delete_document', doc_id=document.id) }}" class="btn-danger" onclick="return confirm('Delete this document?')">
+            <i class="fas fa-trash"></i> Delete
+        </a>
+        {% endif %}
+    </div>
+
+    {% if not is_owner %}
+    <div class="idor-demo-alert">
+        <h3><i class="fas fa-bug"></i> Notice: IDOR Vulnerability Demonstration</h3>
+        <div class="alert-content">
+            <p><strong>This document doesn't belong to you!</strong></p>
+            <p>You can see it because of an <strong>Insecure Direct Object Reference (IDOR)</strong> vulnerability.</p>
+            <p><strong>Why you can see this:</strong> The system doesn't verify if you own the document before showing it.</p>
+            <p><strong>How to exploit:</strong> Try changing the URL parameter <code>?doc_id={{ document.id }}</code> to other numbers!</p>
+            <hr>
+            <p><strong>In production:</strong> The app should check: does the current user own this document?</p>
+            <p style="color: #6b7280; font-size: 0.9rem;"><em>This is intentionally vulnerable for educational purposes.</em></p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
