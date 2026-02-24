@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}User Management - SchoolMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="section-header">
+        <div>
+            <h1><i class="fas fa-users"></i> User Management</h1>
+            <p>Manage system users and roles</p>
+        </div>
+        <a href="{{ url_for('create_user') }}" class="btn-primary"><i class="fas fa-user-plus"></i> Add User</a>
+    </div>
+
+    <div class="filter-section">
+        <input type="text" id="searchInput" placeholder="Search users..." class="search-box">
+        <select id="roleFilter" class="filter-select">
+            <option value="">All Roles</option>
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+            <option value="admin">Admin</option>
+        </select>
+    </div>
+
+    <table class="data-table full-width">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Email</th>
+                <th>Documents</th>
+                <th>Joined</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="userTable">
+            {% for user in users %}
+            <tr class="user-row" data-role="{{ user.role }}">
+                <td>#{{ user.id }}</td>
+                <td>
+                    <div class="user-info">
+                        <strong>{{ user.username }}</strong>
+                        {% if user.id == session.get('user_id') %}
+                        <span class="badge badge-info">You</span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td><span class="badge badge-{{ user.role }}">{{ user.role }}</span></td>
+                <td>{{ user.email }}</td>
+                <td>
+                    <span class="doc-count">{{ user.doc_count }} docs</span>
+                </td>
+                <td>{{ user.created_at }}</td>
+                <td>
+                    <a href="{{ url_for('view_user', user_id=user.id) }}" class="btn-small">View</a>
+                    {% if session.get('role') == 'admin' and session.get('user_id') != user.id %}
+                    <a href="{{ url_for('delete_user', user_id=user.id) }}" class="btn-small btn-danger" onclick="return confirm('Delete user?')">Delete</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align: center; color: #6b7280;">No users found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="role-info">
+        <h3><i class="fas fa-info-circle"></i> User Roles</h3>
+        <div class="role-grid">
+            <div class="role-card">
+                <h4><i class="fas fa-graduation-cap"></i> Student</h4>
+                <p>Can upload and view their own documents</p>
+            </div>
+            <div class="role-card">
+                <h4><i class="fas fa-chalkboard-user"></i> Teacher</h4>
+                <p>Can upload materials and view student submissions</p>
+            </div>
+            <div class="role-card">
+                <h4><i class="fas fa-shield-alt"></i> Admin</h4>
+                <p>Full system access and user management</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('searchInput').addEventListener('keyup', function() {
+    filterTable();
+});
+
+document.getElementById('roleFilter').addEventListener('change', function() {
+    filterTable();
+});
+
+function filterTable() {
+    const searchText = document.getElementById('searchInput').value.toLowerCase();
+    const filterRole = document.getElementById('roleFilter').value;
+    const rows = document.querySelectorAll('.user-row');
+
+    rows.forEach(row => {
+        const username = row.textContent.toLowerCase();
+        const role = row.getAttribute('data-role');
+        
+        const matchesSearch = username.includes(searchText);
+        const matchesRole = !filterRole || role === filterRole;
+        
+        row.style.display = (matchesSearch && matchesRole) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

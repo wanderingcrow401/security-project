@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}All Documents - SchoolMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="section-header">
+        <h1><i class="fas fa-files"></i> All Documents</h1>
+        <p>Browse all documents in the system</p>
+    </div>
+
+    <div class="filter-section">
+        <input type="text" id="searchInput" placeholder="Search documents..." class="search-box">
+        <select id="typeFilter" class="filter-select">
+            <option value="">All Types</option>
+            <option value="assignment">Assignments</option>
+            <option value="material">Study Materials</option>
+            <option value="exam">Exam Papers</option>
+            <option value="report">Reports</option>
+        </select>
+    </div>
+
+    <table class="data-table full-width">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Owner</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th>View</th>
+            </tr>
+        </thead>
+        <tbody id="documentTable">
+            {% for doc in documents %}
+            <tr class="doc-row" data-type="{{ doc.doc_type }}">
+                <td class="doc-id">#{{ doc.id }}</td>
+                <td><strong>{{ doc.title }}</strong></td>
+                <td>
+                    <span class="owner-badge">{{ doc.owner_username }}</span>
+                    <small class="owner-role">({{ doc.owner_role }})</small>
+                </td>
+                <td><span class="badge badge-{{ doc.doc_type }}">{{ doc.doc_type }}</span></td>
+                <td class="doc-description">{{ doc.description[:50] }}...</td>
+                <td>
+                    <a href="{{ url_for('view_document', doc_id=doc.id) }}" class="btn-action">
+                        <i class="fas fa-eye"></i> View
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: #6b7280;">No documents found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="security-demo">
+        <h3><i class="fas fa-bug"></i> IDOR Vulnerability Demo</h3>
+        <div class="demo-box">
+            <p><strong>How to exploit:</strong></p>
+            <ol>
+                <li>Click "View" on any document</li>
+                <li>Look at the URL: <code>?doc_id=1</code></li>
+                <li>Change the number to access other documents (e.g., <code>?doc_id=2</code>, <code>?doc_id=3</code>)</li>
+                <li>You can access ANY document, even if you don't own it!</li>
+            </ol>
+            <p><strong>Why this happens:</strong> The backend doesn't verify if the logged-in user owns the document.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('searchInput').addEventListener('keyup', function() {
+    filterTable();
+});
+
+document.getElementById('typeFilter').addEventListener('change', function() {
+    filterTable();
+});
+
+function filterTable() {
+    const searchText = document.getElementById('searchInput').value.toLowerCase();
+    const filterType = document.getElementById('typeFilter').value;
+    const rows = document.querySelectorAll('.doc-row');
+
+    rows.forEach(row => {
+        const title = row.textContent.toLowerCase();
+        const type = row.getAttribute('data-type');
+        
+        const matchesSearch = title.includes(searchText);
+        const matchesType = !filterType || type === filterType;
+        
+        row.style.display = (matchesSearch && matchesType) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

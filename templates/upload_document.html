@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Upload Document - SchoolMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-container">
+        <h1><i class="fas fa-file-upload"></i> Upload Document</h1>
+        <p class="form-subtitle">Share your documents with the system</p>
+
+        {% if error %}
+        <div class="error-msg">
+            <i class="fas fa-exclamation-circle"></i> {{ error }}
+        </div>
+        {% endif %}
+
+        {% if success %}
+        <div class="success-msg">
+            <i class="fas fa-check-circle"></i> {{ success }}
+        </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" class="form-upload">
+            <div class="form-group">
+                <label for="title">Document Title *</label>
+                <input type="text" id="title" name="title" placeholder="e.g., Math Assignment 5" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="doc_type">Document Type *</label>
+                    <select id="doc_type" name="doc_type" required>
+                        <option value="">Select a type</option>
+                        <option value="assignment">Assignment</option>
+                        <option value="material">Study Material</option>
+                        <option value="exam">Exam Paper</option>
+                        <option value="report">Report</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">Subject *</label>
+                    <input type="text" id="subject" name="subject" placeholder="e.g., Mathematics" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="4" placeholder="Brief description of the document..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="tags">Tags (comma-separated)</label>
+                <input type="text" id="tags" name="tags" placeholder="e.g., algebra, calculus, practice">
+            </div>
+
+            <div class="form-group">
+                <label for="content">Document Content *</label>
+                <textarea id="content" name="content" rows="8" placeholder="Paste or type the document content here..." required></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-upload"></i> Upload Document
+                </button>
+                <a href="{{ url_for('dashboard') }}" class="btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="info-box">
+        <h3><i class="fas fa-lightbulb"></i> Tips</h3>
+        <ul>
+            <li>Make your titles clear and descriptive</li>
+            <li>Choose the appropriate document type</li>
+            <li>Add tags to help others find your document</li>
+            <li>Your document will be saved immediately</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
